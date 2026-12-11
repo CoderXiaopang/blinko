@@ -3,6 +3,7 @@ import { BlinkoStore } from '@/store/blinkoStore';
 import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, Button, DatePicker } from '@heroui/react';
 import { useTranslation } from 'react-i18next';
 import { ContextMenu, ContextMenuItem } from '@/components/Common/ContextMenu';
+import { handleMoveSelectedNoteToNotebook } from '@/components/Notebook/NotebookDialogs';
 import { Icon } from '@/components/Common/Iconify/icons';
 import { PromiseCall } from '@/store/standard/PromiseState';
 import { api } from '@/lib/trpc';
@@ -401,6 +402,16 @@ export const TopItem = observer(() => {
   </div>
 })
 
+export const MoveToNotebookItem = observer(() => {
+  const { t } = useTranslation();
+  return <div className="flex items-start gap-2">
+    <Icon icon="mdi:folder-move-outline" width="20" height="20" />
+    <div>{t('move-to-notebook')}</div>
+  </div>
+})
+
+const isOfflineNote = (note: any) => Boolean(note?.isOffline)
+
 export const PublicItem = observer(() => {
   const { t } = useTranslation();
   const blinko = RootStore.Get(BlinkoStore)
@@ -514,6 +525,12 @@ export const BlinkoRightClickMenu = observer(() => {
     <ContextMenuItem onClick={handleArchived}>
       <ArchivedItem />
     </ContextMenuItem>
+
+    {!blinko.curSelectedNote?.isRecycle && !isOfflineNote(blinko.curSelectedNote) ? (
+      <ContextMenuItem onClick={handleMoveSelectedNoteToNotebook}>
+        <MoveToNotebookItem />
+      </ContextMenuItem>
+    ) : <></>}
 
     {!blinko.curSelectedNote?.isRecycle ? (
       <ContextMenuItem onClick={handlePublic}>

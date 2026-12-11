@@ -57,7 +57,7 @@ const Home = observer(() => {
   }, [isNotesView, isTodoView, isArchivedView, isTrashView, isAllView, blinko]);
 
   // Use drag card hook only for non-todo views
-  const { localNotes, sensors, setLocalNotes, handleDragStart, handleDragEnd, handleDragOver } = useDragCard({
+  const { localNotes, sensors, setLocalNotes, handleDragStart, handleDragEnd, handleDragOver, handleDragCancel } = useDragCard({
     notes: isTodoView ? undefined : currentListState.value,
     activeId,
     setActiveId,
@@ -190,6 +190,7 @@ const Home = observer(() => {
                 onDragStart={handleDragStart}
                 onDragOver={handleDragOver}
                 onDragEnd={handleDragEnd}
+                onDragCancel={handleDragCancel}
               >
                 <Masonry
                   breakpointCols={{

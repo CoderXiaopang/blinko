@@ -856,5 +856,15 @@
   "custom-title": "自定义标题",
   "custom-title-tip": "用于浏览器标签页和登录页标题，留空将使用默认标题。",
   "custom-title-placeholder": "请输入标题（1-50个字符）",
-  "login-with": "登录 {{title}}"
+  "login-with": "登录 {{title}}",
+  "notebooks": "笔记本",
+  "new-notebook": "新建笔记本",
+  "new-sub-notebook": "新建子笔记本",
+  "notebook-name": "笔记本名称",
+  "change-icon": "更换图标",
+  "move-to-top-level": "移到顶层",
+  "move-to-notebook": "移动到笔记本",
+  "no-notebook": "不放入笔记本",
+  "delete-notebook-confirm": "只能删除空笔记本。确定删除「{{name}}」吗？",
+  "drop-to-move-to-notebook": "松开即可移入该笔记本"
 }

@@ -16,6 +16,7 @@ import { UserStore } from './user';
 import { BaseStore } from './baseStore';
 import { StorageState } from './standard/StorageState';
 import { useSearchParams, useLocation } from 'react-router-dom';
+import { NotebookStore } from './notebookStore';
 
 type filterType = {
   label: string;
@@ -53,6 +54,8 @@ interface UpsertNoteParams {
   updatedAt?: Date;
   /** Metadata */
   metadata?: any;
+  /** Notebook to file a newly created note in (defaults to the notebook being viewed) */
+  notebookId?: number | null;
 }
 
 interface OfflineNote extends Omit<Note, 'id' | 'references'> {
@@ -103,7 +106,8 @@ export class BlinkoStore implements Store {
     isUseAiQuery: false,
     startDate: null as Date | null,
     endDate: null as Date | null,
-    hasTodo: false
+    hasTodo: false,
+    notebookId: null as number | null
   }
   noteTypeDefault: NoteType = NoteType.BLINKO
   currentCommonFilter: filterType | null = null
@@ -197,8 +201,11 @@ export class BlinkoStore implements Store {
         references = [],
         createdAt: inputCreatedAt,
         updatedAt: inputUpdatedAt,
-        metadata
+        metadata,
+        notebookId: inputNotebookId
       } = params;
+      // New notes land in the notebook currently being viewed unless told otherwise.
+      const notebookId = inputNotebookId !== undefined ? inputNotebookId : (!id ? this.noteListFilterConfig.notebookId ?? undefined : undefined);
 
       if (!this.isOnline && !id) {
         const now = new Date();
@@ -237,8 +244,10 @@ export class BlinkoStore implements Store {
         references,
         createdAt: inputCreatedAt ? new Date(inputCreatedAt) : undefined,
         updatedAt: inputUpdatedAt ? new Date(inputUpdatedAt) : undefined,
-        metadata
+        metadata,
+        notebookId
       });
+      if (!id && notebookId != null) RootStore.Get(NotebookStore).refresh();
       eventBus.emit('editor:clear')
       showToast && RootStore.Get(ToastPlugin).success(id ? i18n.t("update-successfully") : i18n.t("create-successfully"))
       refresh && this.updateTicker++
@@ -537,6 +546,7 @@ export class BlinkoStore implements Store {
 
   firstLoad() {
     this.tagList.call()
+    RootStore.Get(NotebookStore).refresh()
     this.config.call()
     this.dailyReviewNoteList.call()
     this.task.call()
@@ -549,6 +559,7 @@ export class BlinkoStore implements Store {
     this.isMultiSelectMode = false;
 
     this.tagList.call()
+    RootStore.Get(NotebookStore).refresh()
 
     const currentPath = new URLSearchParams(window.location.search).get('path');
     
@@ -605,6 +616,7 @@ export class BlinkoStore implements Store {
       const searchText = searchParams.get('searchText') || this.searchText;
       const hasTodo = searchParams.get('hasTodo');
       const path = searchParams.get('path');
+      const notebookId = searchParams.get('notebookId');
 
       this.noteListFilterConfig.type = NoteType.BLINKO
       this.noteTypeDefault = NoteType.BLINKO
@@ -618,6 +630,8 @@ export class BlinkoStore implements Store {
       this.noteListFilterConfig.endDate = null
       this.noteListFilterConfig.isShare = null
       this.noteListFilterConfig.hasTodo = false
+      // Set before the list call below so the first page is already filtered.
+      this.noteListFilterConfig.notebookId = notebookId && Number.isFinite(Number(notebookId)) ? Number(notebookId) : null
 
       // Fix: Clear multi-select state when switching paths to avoid stale selections
       this.curMultiSelectIds = [];

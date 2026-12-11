@@ -9,6 +9,7 @@ import { _ } from '@shared/lib/lodash';
 import { NoteType } from '../../shared/lib/types';
 import { attachmentsSchema, historySchema, notesSchema, tagSchema, tagsToNoteSchema, commentsSchema } from '@shared/lib/prismaZodType';
 import { getGlobalConfig } from './config';
+import { collectDescendantIds } from '../lib/notebookTree';
 import { FileService } from '../lib/files';
 import { AiService } from '@server/aiServer';
 import { SendWebhook } from '@server/lib/helper';
@@ -45,6 +46,8 @@ export const noteRouter = router({
         startDate: z.union([z.date(), z.null(), z.string()]).default(null).optional(),
         endDate: z.union([z.date(), z.null(), z.string()]).default(null).optional(),
         hasTodo: z.boolean().default(false).optional(),
+        notebookId: z.number().int().nullable().default(null).optional(),
+        includeSubNotebooks: z.boolean().default(true).optional(),
       }),
     )
     .output(
@@ -106,7 +109,7 @@ export const noteRouter = router({
       ),
     )
     .mutation(async function ({ input, ctx }) {
-      const { tagId, type, isArchived, isRecycle, searchText, page, size, orderBy, withFile, withoutTag, withLink, isUseAiQuery, startDate, endDate, isShare, hasTodo } = input;
+      const { tagId, type, isArchived, isRecycle, searchText, page, size, orderBy, withFile, withoutTag, withLink, isUseAiQuery, startDate, endDate, isShare, hasTodo, notebookId, includeSubNotebooks } = input;
       if (isUseAiQuery && searchText?.trim() != '') {
         const cleanedQuery = searchText?.replace(/@/g, '').trim();
         if (cleanedQuery && cleanedQuery.length > 0) {
@@ -171,6 +174,11 @@ export const noteRouter = router({
       if (tagId) {
         const tags = await prisma.tagsToNote.findMany({ where: { tagId } });
         where.id = { in: tags?.map((i) => i.noteId) };
+      }
+      if (notebookId) {
+        const notebooks = await prisma.notebook.findMany({ where: { accountId: Number(ctx.id) }, select: { id: true, parentId: true } });
+        const notebookIds = includeSubNotebooks === false ? [notebookId] : collectDescendantIds(notebooks, notebookId);
+        where.notebookId = { in: notebookIds };
       }
       if (withFile) {
         where.attachments = { some: {} };
@@ -863,6 +871,7 @@ export const noteRouter = router({
         createdAt: z.date().optional(),
         updatedAt: z.date().optional(),
         metadata: z.any().optional(),
+        notebookId: z.number().int().nullable().optional(),
       }),
     )
     .output(z.any())
@@ -898,7 +907,18 @@ export const noteRouter = router({
           isTop = null;
           isShare = null;
           isRecycle = null;
+          input.notebookId = undefined; // shared editors cannot re-file the owner's note
         }
+      }
+
+      // Only the owner may file a note; the notebook must belong to them.
+      let newNotebookId: number | null | undefined = undefined;
+      if (input.notebookId !== undefined) {
+        if (input.notebookId != null) {
+          const notebook = await prisma.notebook.findFirst({ where: { id: input.notebookId, accountId: Number(ctx.id) }, select: { id: true } });
+          if (!notebook) throw new Error('Notebook not found');
+        }
+        newNotebookId = input.notebookId;
       }
 
       const tagTree = helper.buildHashTagTreeFromHashString(extractHashtags(content?.replace(/\\/g, '') + ' '));
@@ -949,6 +969,9 @@ export const noteRouter = router({
         ...(content != null && { content }),
         ...(input.createdAt && { createdAt: input.createdAt }),
         ...(input.updatedAt && { updatedAt: input.updatedAt }),
+        ...(newNotebookId !== undefined && {
+          notebook: newNotebookId == null ? { disconnect: true } : { connect: { id: newNotebookId } },
+        }),
       };
 
       if (input.metadata && id) {
@@ -1124,6 +1147,7 @@ export const noteRouter = router({
                 ...(input.createdAt && { createdAt: input.createdAt }),
                 ...(input.updatedAt && { updatedAt: input.updatedAt }),
                 ...(input.metadata && { metadata: input.metadata }),
+                ...(newNotebookId != null && { notebookId: newNotebookId }),
               },
             });
             await bindPreparedAttachments(tx, preparedAttachments, Number(ctx.id), created.id);

@@ -8,6 +8,16 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Common/Iconify/icons';
 import { RootStore } from '@/store';
 import { BlinkoStore } from '@/store/blinkoStore';
+import { NotebookStore, notebookIdAtPoint } from '@/store/notebookStore';
+
+/** Pointer position where a dnd-kit drag ended. */
+function dropPoint(event: any): { x: number; y: number } | null {
+  const start = event.activatorEvent as MouseEvent | TouchEvent | undefined;
+  if (!start) return null;
+  const p = 'touches' in start ? (start.touches[0] ?? start.changedTouches?.[0]) : start;
+  if (!p) return null;
+  return { x: p.clientX + (event.delta?.x ?? 0), y: p.clientY + (event.delta?.y ?? 0) };
+}
 
 interface UseDragCardProps {
   notes: any[] | undefined;
@@ -80,11 +90,26 @@ export const useDragCard = ({ notes, onNotesUpdate, activeId, setActiveId, inser
     
     setActiveId(event.active.id as number);
     isDraggingRef.current = true;
+    RootStore.Get(NotebookStore).isDraggingNote = true;
   };
 
   const handleDragEnd = (event: any) => {
     const { active, over } = event;
     isDraggingRef.current = false;
+    const notebookStore = RootStore.Get(NotebookStore);
+    notebookStore.isDraggingNote = false;
+
+    // Dropped on a notebook in the sidebar: file the note there instead of reordering.
+    const point = dropPoint(event);
+    const targetNotebookId = point ? notebookIdAtPoint(point.x, point.y) : null;
+    if (targetNotebookId != null) {
+      const ids = blinko.isMultiSelectMode && blinko.curMultiSelectIds.includes(active.id) ? [...blinko.curMultiSelectIds] : [active.id as number];
+      notebookStore.moveNotes(ids, targetNotebookId);
+      setActiveId(null);
+      setInsertPosition(null);
+      setIsDragForbidden(false);
+      return;
+    }
 
     if (over) {
       const dropTargetId = over.id.toString();
@@ -157,6 +182,14 @@ export const useDragCard = ({ notes, onNotesUpdate, activeId, setActiveId, inser
     }
   };
 
+  const handleDragCancel = () => {
+    isDraggingRef.current = false;
+    RootStore.Get(NotebookStore).isDraggingNote = false;
+    setActiveId(null);
+    setInsertPosition(null);
+    setIsDragForbidden(false);
+  };
+
   return {
     localNotes,
     sensors,
@@ -164,7 +197,8 @@ export const useDragCard = ({ notes, onNotesUpdate, activeId, setActiveId, inser
     isDraggingRef,
     handleDragStart,
     handleDragEnd,
-    handleDragOver
+    handleDragOver,
+    handleDragCancel
   };
 };
 

@@ -36,6 +36,7 @@ model accounts {
   conversations conversation[]
   sharedNotes   noteInternalShare[]
   aiScheduledTasks aiScheduledTask[]
+  notebooks     notebook[]
 }
 
 model attachments {
@@ -94,6 +95,32 @@ model notes {
   comments          comments[]      @relation("NoteComments")
   histories         noteHistory[]
   internalShares    noteInternalShare[]
+  notebookId        Int?
+  notebook          notebook?       @relation(fields: [notebookId], references: [id], onDelete: SetNull)
+
+  @@index([notebookId])
+}
+
+// Hierarchical folders for notes (drawer -> notebook -> sub notebook).
+// Tags remain a separate, cross-cutting classification.
+model notebook {
+  id        Int        @id @default(autoincrement())
+  name      String     @db.VarChar(255)
+  icon      String     @default("") @db.VarChar
+  color     String     @default("") @db.VarChar
+  parentId  Int?
+  sortOrder Int        @default(0)
+  accountId Int
+  createdAt DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime   @updatedAt @db.Timestamptz(6)
+
+  account  accounts   @relation(fields: [accountId], references: [id])
+  parent   notebook?  @relation("NotebookTree", fields: [parentId], references: [id])
+  children notebook[] @relation("NotebookTree")
+  notes    notes[]
+
+  @@index([accountId])
+  @@index([parentId])
 }
 
 model comments {

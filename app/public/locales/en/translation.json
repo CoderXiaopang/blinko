@@ -839,5 +839,15 @@
   "custom-title": "Custom Title",
   "custom-title-tip": "Used for browser tab and sign-in title. Leave empty to use the default title.",
   "custom-title-placeholder": "Enter a title (1-50 chars)",
-  "login-with": "Login With {{title}}"
+  "login-with": "Login With {{title}}",
+  "notebooks": "NOTEBOOKS",
+  "new-notebook": "New notebook",
+  "new-sub-notebook": "New sub-notebook",
+  "notebook-name": "Notebook name",
+  "change-icon": "Change icon",
+  "move-to-top-level": "Move to top level",
+  "move-to-notebook": "Move to notebook",
+  "no-notebook": "No notebook",
+  "delete-notebook-confirm": "Only empty notebooks can be deleted. Delete \"{{name}}\"?",
+  "drop-to-move-to-notebook": "Drop to move into this notebook"
 }

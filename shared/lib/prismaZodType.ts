@@ -80,11 +80,30 @@ export const notesSchema = z.object({
   metadata: z.any(),
   sortOrder: z.number().nullable().optional(),
   accountId: z.union([z.number().int(), z.null()]),
+  notebookId: z.number().int().nullable().optional(),
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),
 })
 
 export type notes = z.infer<typeof notesSchema>
+
+/////////////////////////////////////////
+// NOTEBOOK SCHEMA
+/////////////////////////////////////////
+
+export const notebookSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  icon: z.string(),
+  color: z.string(),
+  parentId: z.number().int().nullable(),
+  sortOrder: z.number().int(),
+  accountId: z.number().int(),
+  createdAt: z.coerce.date(),
+  updatedAt: z.coerce.date(),
+})
+
+export type notebook = z.infer<typeof notebookSchema>
 
 /////////////////////////////////////////
 // TAG SCHEMA

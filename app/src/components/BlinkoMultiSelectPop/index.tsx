@@ -8,6 +8,7 @@ import { BlinkoStore } from '@/store/blinkoStore';
 import { api } from '@/lib/trpc';
 import { DialogStandaloneStore } from '@/store/module/DialogStandalone';
 import { MultiSelectToolbar } from '../Common/MultiSelectToolbar';
+import { showMoveToNotebookDialog } from '../Notebook/NotebookDialogs';
 
 export const BlinkoMultiSelectPop = observer(() => {
   const { t } = useTranslation();
@@ -46,6 +47,13 @@ export const BlinkoMultiSelectPop = observer(() => {
             blinko.onMultiSelectRest();
           }
         });
+      }
+    },
+    {
+      icon: "mdi:folder-move-outline",
+      text: t('move-to-notebook'),
+      onClick: () => {
+        showMoveToNotebookDialog([...blinko.curMultiSelectIds], null, () => blinko.onMultiSelectRest());
       }
     },
     {
