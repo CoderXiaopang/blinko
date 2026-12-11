@@ -20,7 +20,7 @@
         android:layout_width="60dp"
         android:layout_height="17dp"
         android:src="@drawable/ic_blinko_logo"
-        android:contentDescription="Blinko logo"
+        android:contentDescription="Xishi logo"
         android:scaleType="fitCenter" />
 
 </LinearLayout>

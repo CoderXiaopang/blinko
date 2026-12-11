@@ -165,38 +165,25 @@ export const AboutSetting = observer(() => {
           leftContent={<>GitHub</>}
           rightContent={
             <Link
-              href="https://github.com/blinko-space/blinko"
+              href="https://github.com/CoderXiaopang/blinko"
               target="_blank"
               className="text-primary flex items-center gap-1"
             >
               <Icon icon="mdi:github" width="20" />
-              blinko-space/blinko
+              CoderXiaopang/blinko
             </Link>
           }
         />
         <Item
-          leftContent={<>Discord</>}
+          leftContent={<>Blinko</>}
           rightContent={
             <Link
-              href="https://discord.gg/e5UdKX7w"
+              href="https://github.com/blinko-space/blinko"
               target="_blank"
               className="text-primary flex items-center gap-1"
             >
-              <Icon icon="mdi:discord" width="20" />
-              Blinko Community
-            </Link>
-          }
-        />
-        <Item
-          leftContent={<>Telegram</>}
-          rightContent={
-            <Link
-              href="https://t.me/blinkoEnglish"
-              target="_blank"
-              className="text-primary flex items-center gap-1"
-            >
-              <Icon icon="mdi:telegram" width="20" />
-              @blinko
+              <Icon icon="mdi:source-fork" width="20" />
+              {t('based-on-blinko')}
             </Link>
           }
         />
