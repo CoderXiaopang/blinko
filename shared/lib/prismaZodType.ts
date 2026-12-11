@@ -106,6 +106,30 @@ export const notebookSchema = z.object({
 export type notebook = z.infer<typeof notebookSchema>
 
 /////////////////////////////////////////
+// TODO (TASK) SCHEMA
+/////////////////////////////////////////
+
+export const todoSchema = z.object({
+  id: z.number().int(),
+  title: z.string(),
+  description: z.string(),
+  status: z.string(),
+  priority: z.number().int(),
+  startAt: z.coerce.date().nullable(),
+  dueAt: z.coerce.date().nullable(),
+  allDay: z.boolean(),
+  completedAt: z.coerce.date().nullable(),
+  sortOrder: z.number().int(),
+  notebookId: z.number().int().nullable(),
+  noteId: z.number().int().nullable(),
+  accountId: z.number().int(),
+  createdAt: z.coerce.date(),
+  updatedAt: z.coerce.date(),
+})
+
+export type todo = z.infer<typeof todoSchema>
+
+/////////////////////////////////////////
 // TAG SCHEMA
 /////////////////////////////////////////
 

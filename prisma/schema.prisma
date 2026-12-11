@@ -37,6 +37,7 @@ model accounts {
   sharedNotes   noteInternalShare[]
   aiScheduledTasks aiScheduledTask[]
   notebooks     notebook[]
+  todos         todo[]
 }
 
 model attachments {
@@ -97,6 +98,7 @@ model notes {
   internalShares    noteInternalShare[]
   notebookId        Int?
   notebook          notebook?       @relation(fields: [notebookId], references: [id], onDelete: SetNull)
+  todos             todo[]
 
   @@index([notebookId])
 }
@@ -118,9 +120,38 @@ model notebook {
   parent   notebook?  @relation("NotebookTree", fields: [parentId], references: [id])
   children notebook[] @relation("NotebookTree")
   notes    notes[]
+  todos    todo[]
 
   @@index([accountId])
   @@index([parentId])
+}
+
+// Tasks with status, priority and dates, shown as list / kanban / calendar.
+// (Named "todo" because "task" is already used for scheduled jobs.)
+model todo {
+  id          Int        @id @default(autoincrement())
+  title       String     @db.VarChar(500)
+  description String     @default("") @db.Text
+  status      String     @default("todo") @db.VarChar(16) // todo | doing | done
+  priority    Int        @default(0) // 0 none, 1 low, 2 medium, 3 high
+  startAt     DateTime?  @db.Timestamptz(6)
+  dueAt       DateTime?  @db.Timestamptz(6)
+  allDay      Boolean    @default(true)
+  completedAt DateTime?  @db.Timestamptz(6)
+  sortOrder   Int        @default(0)
+  notebookId  Int?
+  noteId      Int?
+  accountId   Int
+  createdAt   DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(6)
+
+  account  accounts  @relation(fields: [accountId], references: [id])
+  notebook notebook? @relation(fields: [notebookId], references: [id], onDelete: SetNull)
+  note     notes?    @relation(fields: [noteId], references: [id], onDelete: SetNull)
+
+  @@index([accountId, status])
+  @@index([accountId, dueAt])
+  @@index([notebookId])
 }
 
 model comments {

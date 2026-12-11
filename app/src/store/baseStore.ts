@@ -26,8 +26,7 @@ export class BaseStore implements Store {
     },
     {
       title: 'todo',
-      shallow: true,
-      href: '/?path=todo',
+      href: '/tasks',
       icon: 'solar:bill-check-linear',
     },
     {
@@ -160,6 +159,8 @@ export class BaseStore implements Store {
         this.currentTitle = 'todo';
       } else if (searchParams.get('path') == 'archived') {
         this.currentTitle = 'archived';
+      } else if (location.pathname == '/tasks') {
+        this.currentTitle = 'todo';
       } else if (location.pathname == '/resources') {
         this.currentTitle = 'resources';
       } else if (searchParams.get('path') == 'trash') {

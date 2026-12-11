@@ -24,6 +24,7 @@ import { aiScheduledTaskRouter } from './aiScheduledTask';
 import { mcpServersRouter } from './mcpServers';
 import { fontRouter } from './font';
 import { notebookRouter } from './notebook';
+import { todoRouter } from './todo';
 export const appRouter = router({
   ai: aiRouter,
   notes: noteRouter,
@@ -44,6 +45,7 @@ export const appRouter = router({
   mcpServers: mcpServersRouter,
   fonts: fontRouter,
   notebooks: notebookRouter,
+  todos: todoRouter,
 });
 
 export const createCaller = t.createCallerFactory(appRouter);
