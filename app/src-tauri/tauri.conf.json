@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Blinko",
+  "productName": "Xishi",
   "version": "1.8.9",
   "identifier": "com.blinko.app",
   "build": {
@@ -16,7 +16,7 @@
     },
     "windows": [
       {
-        "title": "Blinko",
+        "title": "夕拾",
         "width": 1920,
         "height": 1080,
         "minWidth": 600,

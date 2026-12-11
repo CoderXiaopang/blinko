@@ -1,3 +1,16 @@
+<p align="center"><img src="./app/public/logo.png" width="96" alt="夕拾 Xishi" /></p>
+
+<h1 align="center">夕拾 Xishi</h1>
+
+<p align="center">自托管的 AI 笔记、知识库与待办。白天随手记，傍晚再拾起。</p>
+
+> 夕拾基于开源项目 [Blinko](https://github.com/blinko-space/blinko)（GPL-3.0）开发，并沿用 GPL-3.0 许可证。
+> 在 Blinko 的基础上新增：多级笔记本（支持拖拽归档）等功能，更多功能开发中。
+
+---
+
+以下为上游 Blinko 的原始说明：
+
 
 <img style="border-radius:20px;margin-bottom:20px" src="./app/public/home.png" alt="Blinko" />
 

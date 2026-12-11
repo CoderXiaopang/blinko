@@ -89,9 +89,12 @@ export const AboutSetting = observer(() => {
       title={t('about')}
     >
       <div className="flex items-start space-x-4 mb-6">
-        <Image src="/logo.png" alt="Blinko" className="w-16 h-16 rounded-xl" />
+        <Image src="/logo.png" alt="夕拾 Xishi" className="w-16 h-16 rounded-xl" />
         <div>
-          <h2 className="text-xl font-semibold">Blinko</h2>
+          <h2 className="text-xl font-semibold">夕拾 <span className="text-sm font-normal opacity-60">Xishi</span></h2>
+          <a className="text-xs text-desc hover:underline" href="https://github.com/blinko-space/blinko" target="_blank" rel="noreferrer">
+            {t('based-on-blinko')} · GPL-3.0
+          </a>
           <div className="flex flex-col gap-2 mt-1">
             <div className="flex items-center gap-2">
               <Chip

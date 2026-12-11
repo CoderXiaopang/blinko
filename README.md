@@ -1,3 +1,16 @@
+<p align="center"><img src="./app/public/logo.png" width="96" alt="Xishi" /></p>
+
+<h1 align="center">Xishi 夕拾</h1>
+
+<p align="center">Self-hosted AI notes, knowledge base and to-dos. Jot things down by day, gather them up at dusk.</p>
+
+> Xishi is built on the open-source project [Blinko](https://github.com/blinko-space/blinko) (GPL-3.0) and is distributed under the same license.
+> Added on top of Blinko so far: nested notebooks with drag-and-drop filing; more is in progress. [中文](README.zh-CN.md)
+
+---
+
+The original Blinko README follows:
+
 
 <img style="border-radius:20px;margin-bottom:20px" src="./app/public/home.png" alt="Blinko" />
 
